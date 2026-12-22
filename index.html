@@ -1,207 +1,441 @@
 
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080f20">
 <title>Alislamiah Files Manager</title>
 <link rel="icon" href="Alislamiah-filles-manager.png">
+
 <style>
-:root{--bg:#07111f;--panel:#0d1b2d;--panel2:#12243a;--blue:#168cff;--cyan:#21c9ed;--text:#eef6ff;--muted:#8da4bd;--border:#1d3550}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;min-height:100vh}
-header{height:66px;background:#09182a;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:13px}
-.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#087cff,#16c5ed);display:grid;place-items:center;font-size:23px}
-.brand{font-weight:bold;font-size:17px}
-.brand small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
-main{max-width:1250px;margin:auto;padding:22px}
-.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
-button,.btn{border:1px solid var(--border);background:var(--panel2);color:var(--text);padding:11px 15px;border-radius:10px;cursor:pointer;font-size:13px}
-button:hover,.btn:hover{border-color:var(--blue);background:#173453}
-.primary{background:linear-gradient(110deg,#087cff,#08a9d8);border:0}
-.search{flex:1;min-width:180px;background:var(--panel);border:1px solid var(--border);color:white;padding:12px;border-radius:10px;outline:none}
-.search:focus{border-color:var(--blue)}
-.pathbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--panel);padding:13px;border:1px solid var(--border);border-radius:12px;margin-bottom:17px;color:var(--muted);font-size:13px}
-.pathbar span{cursor:pointer;color:#62baff}
-.pathbar span:hover{text-decoration:underline}
-.stats{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-.stat{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:13px 17px;flex:1;min-width:120px}
-.stat b{display:block;font-size:19px;color:#55baff;margin-bottom:5px}
-.stat small{color:var(--muted)}
-.section-title{display:flex;justify-content:space-between;align-items:center;margin:20px 0 13px}
-.section-title h3{margin:0;font-size:16px}
-#files{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px}
-.file{background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:17px 10px;text-align:center;cursor:pointer;min-width:0;transition:.15s}
-.file:hover{background:#122a43;border-color:#168cff;transform:translateY(-2px)}
-.file .ico{font-size:37px;margin-bottom:12px}
-.file .name{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.file .meta{font-size:10px;color:var(--muted);margin-top:7px}
-.empty{grid-column:1/-1;text-align:center;padding:65px 15px;color:var(--muted);background:var(--panel);border:1px dashed var(--border);border-radius:15px}
-.empty .big{font-size:50px;margin-bottom:15px}
-#preview{display:none;position:fixed;inset:0;background:#020811ed;z-index:10;align-items:center;justify-content:center;padding:15px}
-.previewbox{width:min(900px,100%);max-height:90vh;overflow:auto;background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:16px}
-.previewhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px}
-.previewhead strong{overflow-wrap:anywhere}
-#previewContent{display:flex;justify-content:center;align-items:center;min-height:180px}
-#previewContent img,#previewContent video{max-width:100%;max-height:65vh;border-radius:10px}
-#previewContent audio{width:100%}
-#previewContent iframe{width:100%;height:65vh;border:0;background:white}
-#previewContent pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:65vh;overflow:auto;width:100%;background:#07111f;padding:15px;border-radius:10px}
-footer{text-align:center;color:var(--muted);padding:30px;font-size:11px}
-input[type=file]{display:none}
-@media(max-width:600px){main{padding:13px}header{padding:0 13px}.toolbar button{flex:1}.file{padding:14px 7px}#files{grid-template-columns:repeat(3,minmax(0,1fr))}}
+:root {
+  --bg:#080f20;--panel:#101b30;--panel2:#14243d;
+  --blue:#087cff;--cyan:#00c8ff;--text:#f4f8ff;
+  --muted:#8ba2c2;--border:rgba(255,255,255,.09);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+font-family:Segoe UI,Tahoma,Arial,sans-serif;
+background:radial-gradient(circle at 15% 5%,#102c53 0,transparent 35%),
+radial-gradient(circle at 90% 80%,#092747 0,transparent 35%),var(--bg);
+color:var(--text);min-height:100vh
+}
+button,input{font:inherit}button{cursor:pointer}
+.app{min-height:100vh;display:flex;flex-direction:column}
+header{
+height:72px;display:flex;align-items:center;justify-content:space-between;
+padding:0 24px;border-bottom:1px solid var(--border);
+background:rgba(8,15,32,.85);backdrop-filter:blur(18px);
+position:sticky;top:0;z-index:10
+}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{width:43px;height:43px;border-radius:13px;object-fit:cover}
+.brand h1{font-size:18px;letter-spacing:.2px}
+.brand small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.layout{display:grid;grid-template-columns:245px 1fr;flex:1}
+.sidebar{
+padding:22px 15px;border-right:1px solid var(--border);
+background:rgba(10,19,37,.65)
+}
+.side-title{font-size:11px;color:var(--muted);margin:12px}
+.nav{
+width:100%;border:0;background:transparent;color:#b8c9e2;
+display:flex;align-items:center;gap:12px;padding:13px 14px;
+border-radius:12px;text-align:left;margin-bottom:5px;transition:.2s
+}
+.nav:hover,.nav.active{
+background:linear-gradient(100deg,rgba(0,119,255,.24),rgba(0,195,255,.08));
+color:white
+}
+.nav span:first-child{font-size:19px;width:22px;text-align:center}
+.sidebar-bottom{
+margin-top:30px;padding:14px;background:var(--panel);
+border:1px solid var(--border);border-radius:14px
+}
+.sidebar-bottom p{font-size:12px;color:var(--muted);line-height:1.8}
+main{padding:27px;min-width:0}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+.heading h2{font-size:25px;margin-bottom:7px}
+.heading p{font-size:13px;color:var(--muted)}
+.device{font-size:12px;color:#8fdcff;background:#07314a;padding:9px 13px;border-radius:20px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:24px 0}
+.btn{
+border:1px solid var(--border);background:var(--panel2);color:white;
+border-radius:11px;padding:12px 17px;display:inline-flex;
+align-items:center;justify-content:center;gap:8px;font-size:13px
+}
+.btn.primary{background:linear-gradient(120deg,#087cff,#00b9ed);border:0;font-weight:bold}
+.btn:hover{filter:brightness(1.15)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-bottom:25px}
+.stat{
+padding:18px;background:linear-gradient(145deg,#13243d,#0d192c);
+border:1px solid var(--border);border-radius:16px
+}
+.stat .ico{font-size:22px;margin-bottom:12px}
+.stat strong{font-size:23px;display:block}
+.stat small{color:var(--muted);font-size:12px}
+.toolbar{
+display:flex;align-items:center;gap:12px;justify-content:space-between;
+flex-wrap:wrap;margin:22px 0 15px
+}
+.search{flex:1;min-width:180px;max-width:400px;position:relative}
+.search input{
+width:100%;padding:12px 12px 12px 40px;border-radius:11px;
+background:#111e33;border:1px solid var(--border);color:white;outline:none
+}
+.search span{position:absolute;left:13px;top:11px}
+.breadcrumb{
+display:flex;gap:8px;align-items:center;flex-wrap:wrap;
+color:var(--muted);font-size:13px;margin:12px 0 20px
+}
+.files{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:13px}
+.file{
+background:linear-gradient(145deg,#14243c,#101a2d);
+border:1px solid var(--border);border-radius:15px;padding:17px 13px;
+min-width:0;cursor:pointer;transition:.2s;position:relative
+}
+.file:hover{transform:translateY(-3px);border-color:#168dff;background:#172c49}
+.file-icon{font-size:34px;margin-bottom:13px}
+.file-name{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file-meta{font-size:11px;color:var(--muted);margin-top:7px}
+.empty{
+padding:55px 20px;text-align:center;border:1px dashed #29415f;
+border-radius:18px;color:var(--muted);grid-column:1/-1
+}
+.empty .big{font-size:48px;margin-bottom:15px}
+.empty h3{color:white;margin-bottom:8px}
+.empty p{font-size:13px;line-height:1.8}
+.status{font-size:12px;color:var(--muted);margin-top:14px}
+footer{text-align:center;padding:18px;color:#637b9d;font-size:11px;border-top:1px solid var(--border)}
+.toast{
+position:fixed;bottom:25px;left:50%;transform:translateX(-50%);
+background:#172b45;border:1px solid #28629a;padding:13px 20px;
+border-radius:12px;z-index:50;font-size:13px;display:none;max-width:90%
+}
+.preview{
+position:fixed;inset:0;background:#050b16ed;z-index:30;
+display:none;align-items:center;justify-content:center;padding:15px
+}
+.preview-box{
+width:95%;max-width:750px;max-height:90vh;overflow:auto;
+background:#111d31;border:1px solid var(--border);border-radius:18px;padding:20px
+}
+.preview-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px}
+.preview-content{color:#d8e7fa;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}
+.preview-content img{max-width:100%;max-height:65vh;display:block;margin:auto}
+.preview-content video,.preview-content audio{max-width:100%;width:100%}
+.preview-buttons{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:700px){
+header{padding:0 13px;height:65px}
+.brand h1{font-size:14px}
+.brand img{width:37px;height:37px}
+.layout{display:block}
+.sidebar{
+display:flex;position:fixed;bottom:0;top:auto;left:0;right:0;
+height:65px;z-index:20;padding:5px 4px;border:0;
+border-top:1px solid var(--border);background:#0a1427;
+overflow-x:auto
+}
+.side-title,.sidebar-bottom{display:none}
+.nav{
+flex:1 0 58px;flex-direction:column;justify-content:center;
+gap:3px;padding:5px 2px;margin:0;font-size:9px;text-align:center
+}
+.nav span:first-child{font-size:18px}
+main{padding:20px 13px 90px}
+.heading h2{font-size:21px}
+.stats{gap:8px}
+.stat{padding:12px 9px}
+.stat strong{font-size:19px}
+.stat small{font-size:10px}
+.files{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.file{padding:14px 10px}
+.actions .btn{flex:1;padding:11px 8px;font-size:11px}
+}
 </style>
 </head>
-<body>
 
+<body>
+<div class="app">
 <header>
- <div class="logo">📁</div>
- <div class="brand">Alislamiah Files Manager
-  <small>Local File Explorer</small>
- </div>
+  <div class="brand">
+    <img src="Alislamiah-filles-manager.png" alt="Alislamiah">
+    <div>
+      <h1>Alislamiah Files Manager</h1>
+      <small>Local File Explorer</small>
+    </div>
+  </div>
+  <div class="device" id="deviceLabel">Detecting device...</div>
 </header>
 
+<div class="layout">
+<aside class="sidebar">
+  <div class="side-title">FILE MANAGER</div>
+  <button class="nav active" data-view="all"><span>▦</span>All Files</button>
+  <button class="nav" data-view="folders"><span>📁</span>Folders</button>
+  <button class="nav" data-view="images"><span>🖼️</span>Images</button>
+  <button class="nav" data-view="videos"><span>🎬</span>Videos</button>
+  <button class="nav" data-view="documents"><span>📄</span>Documents</button>
+  <button class="nav" data-view="audio"><span>🎵</span>Audio</button>
+  <button class="nav" data-view="recents"><span>🕘</span>Recents</button>
+
+  <div class="side-title">SYSTEM</div>
+  <button class="nav" id="openFolderBtn"><span>💻</span>Open Folder</button>
+
+  <div class="sidebar-bottom">
+    <p>Alislamiah Files Manager<br>Browse your local files securely. Nothing is uploaded.</p>
+  </div>
+</aside>
+
 <main>
- <div class="toolbar">
-  <button class="primary" onclick="chooseFolder()">📂 فتح مجلد</button>
-  <button onclick="chooseFiles()">📄 اختيار ملفات</button>
-  <button onclick="goBack()">⬅ رجوع</button>
-  <button onclick="goHome()">⌂ الرئيسية</button>
-  <input id="folderInput" type="file" webkitdirectory multiple>
-  <input id="fileInput" type="file" multiple>
- </div>
-
- <div class="toolbar">
-  <input id="search" class="search" placeholder="ابحث عن ملف أو مجلد..." oninput="render()">
-  <button onclick="toggleView()" id="viewBtn">▦ عرض الشبكة</button>
-  <button onclick="sortFiles()">↕ ترتيب</button>
- </div>
-
- <div class="pathbar" id="path">📁 لم يتم فتح مجلد بعد</div>
-
- <div class="stats">
-  <div class="stat"><b id="count">0</b><small>العناصر</small></div>
-  <div class="stat"><b id="folders">0</b><small>المجلدات</small></div>
-  <div class="stat"><b id="filesCount">0</b><small>الملفات</small></div>
- </div>
-
- <div class="section-title">
-  <h3 id="sectionTitle">ملفات الجهاز</h3>
-  <span id="locationLabel" style="font-size:11px;color:var(--muted)">اختر مجلداً للبدء</span>
- </div>
- <div id="files">
-  <div class="empty">
-   <div class="big">📁</div>
-   <b>مدير ملفات Alislamiah</b>
-   <p>افتح مجلداً لعرض محتوياته مباشرةً.</p>
+  <div class="topline">
+    <div class="heading">
+      <h2 id="pageTitle">All Files</h2>
+      <p id="pageSubtitle">Browse files directly from your device</p>
+    </div>
   </div>
- </div>
+
+  <div class="actions">
+    <button class="btn primary" id="openFolder">Open Folder</button>
+    <button class="btn" id="goBack">← Back</button>
+    <button class="btn" id="refresh">↻ Refresh</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="ico">📁</div><strong id="folderCount">0</strong><small>Folders</small></div>
+    <div class="stat"><div class="ico">📄</div><strong id="fileCount">0</strong><small>Files</small></div>
+    <div class="stat"><div class="ico">💾</div><strong id="totalSize">0 B</strong><small>Total Size</small></div>
+  </div>
+
+  <div class="toolbar">
+    <div class="search">
+      <span>⌕</span>
+      <input id="search" placeholder="Search files or folders...">
+    </div>
+    <button class="btn" id="sortBtn">↕ Sort</button>
+  </div>
+
+  <div class="breadcrumb" id="breadcrumb">📁 Select a file category</div>
+
+  <div class="files" id="files">
+    <div class="empty">
+      <div class="big">📂</div>
+      <h3>Welcome to Alislamiah Files Manager</h3>
+      <p>Choose a category to browse files on your device.<br>Nothing is uploaded to any server.</p>
+    </div>
+  </div>
+  <div class="status" id="status">Waiting for file selection...</div>
 </main>
-
-<div id="preview" onclick="if(event.target===this)closePreview()">
- <div class="previewbox">
-  <div class="previewhead">
-   <strong id="previewName">معاينة الملف</strong>
-   <button onclick="closePreview()">✕ إغلاق</button>
-  </div>
-  <div id="previewContent"></div>
- </div>
 </div>
 
-<footer>Alislamiah Files Manager · Local device files</footer>
+<footer>© Alislamiah Files Manager — Local device files only</footer>
+</div>
 
+<div class="preview" id="preview">
+  <div class="preview-box">
+    <div class="preview-head">
+      <strong id="previewName">File Preview</strong>
+      <div class="preview-buttons">
+        <button class="btn primary" id="shareFile">↗ Share</button>
+        <button class="btn" id="closePreview">✕ Close</button>
+      </div>
+    </div>
+    <div class="preview-content" id="previewContent"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
 
 <script>
 const $ = id => document.getElementById(id);
 
+let recents = [];
+let folders = [];
 let activeView = "all";
 let sortAsc = true;
-let selectedFiles = [];
-let pickerInput = null;
+let currentFile = null;
+let currentObjectURL = null;
+let folderFiles = [];
+let folderMode = false;
 
-const categories = {
-  all: {
-    title: "All Files",
-    accept: "*/*"
-  },
-  folders: {
-    title: "Folders",
-    accept: "*/*"
-  },
-  images: {
-    title: "Images",
-    accept: "image/*"
-  },
-  videos: {
-    title: "Videos",
-    accept: "video/*"
-  },
-  audio: {
-    title: "Audio",
-    accept: "audio/*"
-  },
-  documents: {
-    title: "Documents",
-    accept: ".pdf,.doc,.docx,.txt,.xls,.xlsx,.ppt,.pptx,.csv"
-  }
-};
-
-const isMobile = /Android|iPhone|iPad/i.test(navigator.userAgent);
+const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 $("deviceLabel").textContent = isMobile ? "📱 Mobile" : "💻 Desktop";
+
+const picker = document.createElement("input");
+picker.type = "file";
+picker.multiple = true;
+picker.style.display = "none";
+document.body.appendChild(picker);
 
 function toast(message) {
   $("toast").textContent = message;
   $("toast").style.display = "block";
-  setTimeout(() => $("toast").style.display = "none", 2500);
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => $("toast").style.display = "none", 2800);
 }
 
 function formatSize(size) {
   if (!size) return "0 B";
-  const units = ["B", "KB", "MB", "GB"];
-  const i = Math.min(
-    Math.floor(Math.log(size) / Math.log(1024)),
-    units.length - 1
-  );
-  return (size / Math.pow(1024, i)).toFixed(1) + " " + units[i];
+  const units = ["B","KB","MB","GB","TB"];
+  const i = Math.min(Math.floor(Math.log(size) / Math.log(1024)),4);
+  return (size / Math.pow(1024,i)).toFixed(1) + " " + units[i];
+}
+
+function extension(file) {
+  return file.name.includes(".") ? file.name.split(".").pop().toLowerCase() : "";
+}
+
+function getCategory(file) {
+  if (file.kind === "directory") return "folders";
+  const ext = extension(file);
+
+  if (["jpg","jpeg","png","gif","webp","svg","heic","bmp"].includes(ext)) return "images";
+  if (["mp4","mkv","mov","avi","webm","3gp"].includes(ext)) return "videos";
+  if (["mp3","wav","ogg","m4a","flac","aac"].includes(ext)) return "audio";
+  if (["pdf","doc","docx","txt","rtf","xls","xlsx","csv","ppt","pptx","md","odt"].includes(ext)) return "documents";
+  return "all";
 }
 
 function getIcon(file) {
-  const ext = file.name.split(".").pop().toLowerCase();
-
-  if (file.type.startsWith("image/")) return "🖼️";
-  if (file.type.startsWith("video/")) return "🎬";
-  if (file.type.startsWith("audio/")) return "🎵";
-
-  if (ext === "pdf") return "📕";
-  if (["doc","docx","txt","rtf"].includes(ext)) return "📄";
-  if (["xls","xlsx","csv"].includes(ext)) return "📊";
-  if (["ppt","pptx"].includes(ext)) return "📽️";
-
-  return "📃";
+  if (file.kind === "directory") return "📁";
+  const cat = getCategory(file);
+  if (cat === "images") return "🖼️";
+  if (cat === "videos") return "🎬";
+  if (cat === "audio") return "🎵";
+  if (extension(file) === "pdf") return "📕";
+  if (["xls","xlsx","csv"].includes(extension(file))) return "📊";
+  if (["ppt","pptx"].includes(extension(file))) return "📽️";
+  if (["zip","rar","7z","tar","gz"].includes(extension(file))) return "📦";
+  return "📄";
 }
 
-function updateStats() {
-  $("folderCount").textContent = "—";
-  $("fileCount").textContent = selectedFiles.length;
+const titles = {
+  all:"All Files",
+  folders:"Folders",
+  images:"Images",
+  videos:"Videos",
+  documents:"Documents",
+  audio:"Audio",
+  recents:"Recents"
+};
 
-  const total = selectedFiles.reduce(
-    (sum, file) => sum + file.size, 0
-  );
-
-  $("totalSize").textContent = formatSize(total);
+function updateStats(list) {
+  $("folderCount").textContent = folders.length;
+  $("fileCount").textContent = list.filter(f => f.kind !== "directory").length;
+  $("totalSize").textContent = formatSize(list.reduce((n,f) => n + (f.size || 0),0));
 }
+
+function openPicker(view) {
+  activeView = view;
+  folderMode = view === "folders";
+
+  picker.value = "";
+  picker.removeAttribute("webkitdirectory");
+  picker.removeAttribute("directory");
+
+  const accepts = {
+    all:"",
+    folders:"",
+    images:"image/*",
+    videos:"video/*",
+    documents:".pdf,.doc,.docx,.txt,.rtf,.xls,.xlsx,.csv,.ppt,.pptx,.md,.odt",
+    audio:"audio/*"
+  };
+
+  picker.accept = accepts[view] || "";
+
+  if (folderMode) {
+    picker.setAttribute("webkitdirectory","");
+    picker.setAttribute("directory","");
+  }
+
+  setActiveNavigation(view);
+  $("pageTitle").textContent = titles[view] || "All Files";
+  $("pageSubtitle").textContent = "Browse files from your device";
+  $("breadcrumb").textContent = "📁 " + (titles[view] || "All Files");
+
+  // Opens the Android or computer system file picker.
+  picker.click();
+}
+
+function setActiveNavigation(view) {
+  document.querySelectorAll(".nav[data-view]").forEach(btn => {
+    btn.classList.toggle("active",btn.dataset.view === view);
+  });
+}
+
+function addToRecents(file) {
+  const key = file.name + "|" + file.size + "|" + file.lastModified;
+  recents = recents.filter(f => (f.name + "|" + f.size + "|" + f.lastModified) !== key);
+  recents.unshift(file);
+}
+
+picker.addEventListener("change", () => {
+  const selected = Array.from(picker.files || []);
+
+  if (!selected.length) {
+    toast("No files selected");
+    return;
+  }
+
+  selected.forEach(file => {
+    file.kind = "file";
+    file.relativePath = file.webkitRelativePath || file.name;
+    addToRecents(file);
+  });
+
+  // Build folder names from selected directory paths.
+  if (folderMode) {
+    const names = new Set();
+    selected.forEach(file => {
+      const parts = (file.webkitRelativePath || "").split("/");
+      parts.pop();
+      let path = "";
+      parts.forEach(part => {
+        path = path ? path + "/" + part : part;
+        names.add(path);
+      });
+    });
+    folders = Array.from(names).map(name => ({
+      name:name.split("/").pop(),
+      path:name,
+      kind:"directory"
+    }));
+    folderFiles = selected;
+  }
+
+  toast(selected.length + " file(s) added to Recents");
+  activeView = "recents";
+  setActiveNavigation("recents");
+  $("pageTitle").textContent = "Recents";
+  $("pageSubtitle").textContent = "Recently selected files from your device";
+  $("search").value = "";
+  render();
+});
 
 function render() {
-  const query = $("search").value.toLowerCase().trim();
+  const q = $("search").value.toLowerCase().trim();
+  let list;
 
-  let list = selectedFiles.filter(file =>
-    file.name.toLowerCase().includes(query)
+  if (activeView === "recents") {
+    list = [...recents];
+  } else if (activeView === "folders") {
+    list = [...folders];
+  } else {
+    list = [...recents].filter(file => {
+      return activeView === "all" || getCategory(file) === activeView;
+    });
+  }
+
+  if (q) list = list.filter(f =>
+    f.name.toLowerCase().includes(q) ||
+    (f.relativePath || "").toLowerCase().includes(q)
   );
 
-  list.sort((a, b) =>
-    sortAsc
-      ? a.name.localeCompare(b.name)
-      : b.name.localeCompare(a.name)
+  list.sort((a,b) => sortAsc
+    ? a.name.localeCompare(b.name)
+    : b.name.localeCompare(a.name)
   );
 
   $("files").innerHTML = "";
@@ -209,178 +443,239 @@ function render() {
   if (!list.length) {
     $("files").innerHTML = `
       <div class="empty">
-        <div class="big">📂</div>
-        <h3>No files displayed</h3>
-        <p>Open a category to browse files from your device.</p>
+        <div class="big">${activeView === "recents" ? "🕘" : "📂"}</div>
+        <h3>${activeView === "recents" ? "No Recent Files" : "No Items Found"}</h3>
+        <p>${activeView === "recents"
+          ? "Choose files from your device. They will appear here."
+          : "Open this category to browse files on your device."}</p>
       </div>`;
+  } else {
+    list.forEach(item => {
+      const el = document.createElement("div");
+      el.className = "file";
+
+      const ico = document.createElement("div");
+      ico.className = "file-icon";
+      ico.textContent = getIcon(item);
+
+      const name = document.createElement("div");
+      name.className = "file-name";
+      name.textContent = item.name;
+
+      const meta = document.createElement("div");
+      meta.className = "file-meta";
+      meta.textContent = item.kind === "directory"
+        ? "Folder"
+        : formatSize(item.size) + " • " + getCategory(item);
+
+      el.append(ico,name,meta);
+
+      el.onclick = () => {
+        if (item.kind === "directory") {
+          const inside = folderFiles.filter(f =>
+            (f.webkitRelativePath || "").startsWith(item.path + "/")
+          );
+          showFolderContents(item,inside);
+        } else {
+          previewFile(item);
+        }
+      };
+
+      $("files").appendChild(el);
+    });
   }
 
-  list.forEach(file => {
-    const card = document.createElement("div");
-    card.className = "file";
-
-    const icon = document.createElement("div");
-    icon.className = "file-icon";
-    icon.textContent = getIcon(file);
-
-    const name = document.createElement("div");
-    name.className = "file-name";
-    name.textContent = file.name;
-
-    const meta = document.createElement("div");
-    meta.className = "file-meta";
-    meta.textContent = formatSize(file.size);
-
-    card.append(icon, name, meta);
-
-    card.onclick = () => openFile(file);
-
-    $("files").appendChild(card);
-  });
-
-  updateStats();
-  $("status").textContent = list.length + " file(s) displayed";
+  updateStats(list);
+  $("status").textContent = list.length + " item(s) shown";
+  $("breadcrumb").textContent = activeView === "recents"
+    ? "🕘 Recents"
+    : "📁 " + (titles[activeView] || "All Files");
 }
 
-function openFile(file) {
-  const url = URL.createObjectURL(file);
-  const ext = file.name.split(".").pop().toLowerCase();
+function showFolderContents(folder,items) {
+  $("pageTitle").textContent = folder.name;
+  $("pageSubtitle").textContent = "Folder contents";
+  $("breadcrumb").textContent = "📁 " + folder.path;
+  $("files").innerHTML = "";
 
+  if (!items.length) {
+    $("files").innerHTML = '<div class="empty"><div class="big">📂</div><h3>Empty Folder</h3></div>';
+    return;
+  }
+
+  items.forEach(item => {
+    const el = document.createElement("div");
+    el.className = "file";
+    el.innerHTML = '<div class="file-icon">📄</div>';
+    const name = document.createElement("div");
+    name.className = "file-name";
+    name.textContent = item.name;
+    const meta = document.createElement("div");
+    meta.className = "file-meta";
+    meta.textContent = formatSize(item.size);
+    el.append(name,meta);
+    el.onclick = () => previewFile(item);
+    $("files").appendChild(el);
+  });
+
+  $("status").textContent = items.length + " item(s) in folder";
+}
+
+async function previewFile(file) {
+  currentFile = file;
   $("previewName").textContent = file.name;
   const content = $("previewContent");
   content.innerHTML = "";
 
-  if (file.type.startsWith("image/")) {
+  if (currentObjectURL) URL.revokeObjectURL(currentObjectURL);
+  currentObjectURL = URL.createObjectURL(file);
+
+  const ext = extension(file);
+  const type = file.type || "";
+
+  if (type.startsWith("image/") || ["jpg","jpeg","png","gif","webp","bmp"].includes(ext)) {
     const img = document.createElement("img");
-    img.src = url;
+    img.src = currentObjectURL;
     content.appendChild(img);
-  } else if (file.type.startsWith("video/")) {
+  } else if (type.startsWith("video/") || ["mp4","webm","mov","mkv","3gp"].includes(ext)) {
     const video = document.createElement("video");
-    video.src = url;
+    video.src = currentObjectURL;
     video.controls = true;
-    video.style.width = "100%";
     content.appendChild(video);
-  } else if (file.type.startsWith("audio/")) {
+  } else if (type.startsWith("audio/") || ["mp3","wav","ogg","m4a","flac"].includes(ext)) {
     const audio = document.createElement("audio");
-    audio.src = url;
+    audio.src = currentObjectURL;
     audio.controls = true;
     content.appendChild(audio);
-  } else if (file.type === "application/pdf" || ext === "pdf") {
+  } else if (type === "application/pdf" || ext === "pdf") {
     const iframe = document.createElement("iframe");
-    iframe.src = url;
+    iframe.src = currentObjectURL;
     iframe.style.width = "100%";
     iframe.style.height = "65vh";
     iframe.style.border = "0";
     content.appendChild(iframe);
   } else if (
-    file.type.startsWith("text/") ||
+    type.startsWith("text/") ||
     ["txt","json","js","css","html","md","xml","csv","log"].includes(ext)
   ) {
-    const reader = new FileReader();
-    reader.onload = () => content.textContent = reader.result;
-    reader.readAsText(file);
+    content.textContent = (await file.text()).slice(0,150000);
   } else {
-    content.innerHTML = "<p>Preview unavailable. Use your device to open this file.</p>";
+    content.textContent = "Preview is not available for this file type.";
   }
 
   $("preview").style.display = "flex";
 }
 
-function openNativePicker(category) {
-  const config = categories[category] || categories.all;
+async function shareCurrentFile() {
+  if (!currentFile) return;
 
-  const input = document.createElement("input");
-  input.type = "file";
-  input.accept = config.accept;
-
-  if (category === "all" || category === "folders") {
-    input.removeAttribute("accept");
-  }
-
-  input.multiple = true;
-
-  // Android document picker: browse local files, never upload.
-  input.onchange = () => {
-    const picked = Array.from(input.files || []);
-
-    if (!picked.length) {
-      toast("No files selected");
-      return;
+  try {
+    if (navigator.share && (!navigator.canShare || navigator.canShare({files:[currentFile]}))) {
+      await navigator.share({
+        files:[currentFile],
+        title:currentFile.name
+      });
+    } else {
+      toast("File sharing is not supported in this app or browser.");
     }
-
-    selectedFiles = picked;
-    activeView = category;
-
-    $("pageTitle").textContent = config.title;
-    $("breadcrumb").textContent = "📁 Device files › " + config.title;
-
-    render();
-    toast(picked.length + " file(s) displayed locally");
-  };
-
-  input.click();
+  } catch (error) {
+    if (error.name !== "AbortError") {
+      toast("Could not share this file.");
+    }
+  }
 }
 
-function changeCategory(category) {
-  activeView = category;
-
-  document.querySelectorAll(".nav").forEach(button =>
-    button.classList.toggle(
-      "active",
-      button.dataset.view === category
-    )
-  );
-
-  $("pageTitle").textContent =
-    categories[category].title;
-
-  $("search").value = "";
-  openNativePicker(category);
-}
-
-$("openFolder").onclick = () => openNativePicker("folders");
-$("openFolderBtn").onclick = () => openNativePicker("folders");
-
-$("goBack").onclick = () => {
+function closePreview() {
   $("preview").style.display = "none";
   $("previewContent").innerHTML = "";
+  currentFile = null;
+
+  if (currentObjectURL) {
+    URL.revokeObjectURL(currentObjectURL);
+    currentObjectURL = null;
+  }
+}
+
+$("openFolder").onclick = () => openPicker("all");
+$("openFolderBtn").onclick = () => openPicker("all");
+
+$("goBack").onclick = () => {
+  if ($("preview").style.display === "flex") {
+     closePreview();
+    return;
+  }
+
+  if ($("pageTitle").textContent !== "Recents" && recents.length) {
+    activeView = "recents";
+    setActiveNavigation("recents");
+    $("pageTitle").textContent = "Recents";
+    $("pageSubtitle").textContent = "Recently selected files";
+    $("search").value = "";
+    render();
+  } else {
+    toast("No previous location");
+  }
 };
 
 $("refresh").onclick = () => {
   render();
-  toast("Display refreshed");
+  toast("Refreshed");
 };
 
 $("sortBtn").onclick = () => {
   sortAsc = !sortAsc;
+  $("sortBtn").textContent = sortAsc ? "↕ Sort A-Z" : "↕ Sort Z-A";
   render();
 };
 
-$("search").oninput = render;
+$("search").addEventListener("input", render);
 
-$("closePreview").onclick = () => {
-  $("preview").style.display = "none";
-  $("previewContent").innerHTML = "";
-};
+$("shareFile").onclick = shareCurrentFile;
+$("closePreview").onclick = closePreview;
 
-document.querySelectorAll(".nav[data-view]").forEach(button => {
-  button.onclick = () => changeCategory(button.dataset.view);
+$("preview").addEventListener("click", event => {
+  if (event.target === $("preview")) {
+    closePreview();
+  }
 });
 
-$("breadcrumb").textContent = "📁 Select a category to browse";
+// Navigation: open the real Android or computer file picker.
+document.querySelectorAll(".nav[data-view]").forEach(button => {
+  button.addEventListener("click", () => {
+    const view = button.dataset.view;
 
-$("files").innerHTML = `
-  <div class="empty">
-    <div class="big">📂</div>
-    <h3>Alislamiah Files Manager</h3>
-    <p>Choose Images, Videos, Audio, Documents or All Files to browse your device.</p>
-  </div>
-`;
+    if (view === "recents") {
+      activeView = "recents";
+      setActiveNavigation("recents");
+      $("pageTitle").textContent = "Recents";
+      $("pageSubtitle").textContent = "Recently selected files";
+      $("search").value = "";
+      render();
+      return;
+    }
 
-$("status").textContent = "Ready to browse local files";
-updateStats();
+    openPicker(view);
+  });
+});
+
+// Keyboard support
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    if ($("preview").style.display === "flex") {
+      closePreview();
+    }
+  }
+});
+
+// Initial screen
+window.addEventListener("load", () => {
+  activeView = "all";
+  setActiveNavigation("all");
+  $("pageTitle").textContent = "All Files";
+  $("pageSubtitle").textContent = "Browse files directly from your device";
+  render();
+});
+
 </script>
-
-
 </body>
 </html>
