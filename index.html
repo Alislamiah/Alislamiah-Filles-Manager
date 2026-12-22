@@ -110,322 +110,277 @@ input[type=file]{display:none}
 
 <footer>Alislamiah Files Manager · Local device files</footer>
 
+
 <script>
-let currentHandle=null;
-let historyHandles=[];
-let currentEntries=[];
-let allMobileFiles=[];
-let currentMobilePath="";
-let mobileMode=false;
-let listMode=false;
-let ascending=true;
-let currentObjectURL=null;
+const $ = id => document.getElementById(id);
 
-const $=id=>document.getElementById(id);
+let activeView = "all";
+let sortAsc = true;
+let selectedFiles = [];
+let pickerInput = null;
 
-function chooseFolder(){
- if(window.showDirectoryPicker){
-  openNativeFolder();
- }else{
-  $("folderInput").click();
- }
-}
-
-async function openNativeFolder(){
- try{
-  const handle=await window.showDirectoryPicker({mode:"read"});
-  currentHandle=handle;
-  historyHandles=[];
-  mobileMode=false;
-  await loadNativeFolder();
- }catch(e){
-  if(e.name!=="AbortError")alert("تعذر فتح المجلد في هذا المتصفح.");
- }
-}
-
-async function loadNativeFolder(){
- if(!currentHandle)return;
- currentEntries=[];
- try{
-  for await(const [name,handle] of currentHandle.entries()){
-   currentEntries.push({
-    name,
-    type:handle.kind,
-    handle,
-    size:0
-   });
+const categories = {
+  all: {
+    title: "All Files",
+    accept: "*/*"
+  },
+  folders: {
+    title: "Folders",
+    accept: "*/*"
+  },
+  images: {
+    title: "Images",
+    accept: "image/*"
+  },
+  videos: {
+    title: "Videos",
+    accept: "video/*"
+  },
+  audio: {
+    title: "Audio",
+    accept: "audio/*"
+  },
+  documents: {
+    title: "Documents",
+    accept: ".pdf,.doc,.docx,.txt,.xls,.xlsx,.ppt,.pptx,.csv"
   }
-  render();
- }catch(e){
-  alert("تعذر قراءة محتويات المجلد.");
- }
+};
+
+const isMobile = /Android|iPhone|iPad/i.test(navigator.userAgent);
+$("deviceLabel").textContent = isMobile ? "📱 Mobile" : "💻 Desktop";
+
+function toast(message) {
+  $("toast").textContent = message;
+  $("toast").style.display = "block";
+  setTimeout(() => $("toast").style.display = "none", 2500);
 }
 
-async function openFolder(item){
- if(mobileMode){
-  currentMobilePath=item.path;
-  render();
-  return;
- }
- historyHandles.push(currentHandle);
- currentHandle=item.handle;
- await loadNativeFolder();
+function formatSize(size) {
+  if (!size) return "0 B";
+  const units = ["B", "KB", "MB", "GB"];
+  const i = Math.min(
+    Math.floor(Math.log(size) / Math.log(1024)),
+    units.length - 1
+  );
+  return (size / Math.pow(1024, i)).toFixed(1) + " " + units[i];
 }
 
-async function goBack(){
- if(mobileMode){
-  if(!currentMobilePath)return;
-  const parts=currentMobilePath.split("/").filter(Boolean);
-  parts.pop();
-  currentMobilePath=parts.join("/");
-  render();
-  return;
- }
- if(historyHandles.length){
-  currentHandle=historyHandles.pop();
-  await loadNativeFolder();
- }
+function getIcon(file) {
+  const ext = file.name.split(".").pop().toLowerCase();
+
+  if (file.type.startsWith("image/")) return "🖼️";
+  if (file.type.startsWith("video/")) return "🎬";
+  if (file.type.startsWith("audio/")) return "🎵";
+
+  if (ext === "pdf") return "📕";
+  if (["doc","docx","txt","rtf"].includes(ext)) return "📄";
+  if (["xls","xlsx","csv"].includes(ext)) return "📊";
+  if (["ppt","pptx"].includes(ext)) return "📽️";
+
+  return "📃";
 }
 
-function goHome(){
- currentHandle=null;
- historyHandles=[];
- currentEntries=[];
- allMobileFiles=[];
- currentMobilePath="";
- mobileMode=false;
- $("path").textContent="📁 لم يتم فتح مجلد بعد";
- $("locationLabel").textContent="اختر مجلداً للبدء";
- $("files").innerHTML='<div class="empty"><div class="big">📁</div><b>مدير ملفات Alislamiah</b><p>افتح مجلداً لعرض محتوياته مباشرةً.</p></div>';
- updateStats([]);
+function updateStats() {
+  $("folderCount").textContent = "—";
+  $("fileCount").textContent = selectedFiles.length;
+
+  const total = selectedFiles.reduce(
+    (sum, file) => sum + file.size, 0
+  );
+
+  $("totalSize").textContent = formatSize(total);
 }
 
-function chooseFiles(){
- $("fileInput").click();
-}
+function render() {
+  const query = $("search").value.toLowerCase().trim();
 
-$("folderInput").addEventListener("change",e=>{
- const files=Array.from(e.target.files||[]);
- if(!files.length)return;
- mobileMode=true;
- currentHandle=null;
- historyHandles=[];
- currentMobilePath="";
- allMobileFiles=files.map(file=>({
-  file,
-  name:file.name,
-  path:file.webkitRelativePath||file.name,
-  size:file.size,
-  type:"file"
- }));
- render();
- e.target.value="";
-});
+  let list = selectedFiles.filter(file =>
+    file.name.toLowerCase().includes(query)
+  );
 
-$("fileInput").addEventListener("change",e=>{
- const files=Array.from(e.target.files||[]);
- if(!files.length)return;
- mobileMode=true;
- currentHandle=null;
- historyHandles=[];
- currentMobilePath="";
- allMobileFiles=files.map(file=>({
-  file,
-  name:file.name,
-  path:file.name,
-  size:file.size,
-  type:"file"
- }));
- render();
- e.target.value="";
-});
+  list.sort((a, b) =>
+    sortAsc
+      ? a.name.localeCompare(b.name)
+      : b.name.localeCompare(a.name)
+  );
 
-function getMobileEntries(){
- const prefix=currentMobilePath?currentMobilePath+"/":"";
- const folders=new Map();
- const result=[];
+  $("files").innerHTML = "";
 
- allMobileFiles.forEach(item=>{
-  if(!item.path.startsWith(prefix))return;
-  const rest=item.path.slice(prefix.length);
-  if(!rest)return;
-  const parts=rest.split("/");
-  if(parts.length>1){
-   const folderName=parts[0];
-   const folderPath=prefix+folderName;
-   if(!folders.has(folderPath)){
-    folders.set(folderPath,{
-     name:folderName,
-     type:"directory",
-     path:folderPath
-    });
-   }
-  }else{
-   result.push(item);
+  if (!list.length) {
+    $("files").innerHTML = `
+      <div class="empty">
+        <div class="big">📂</div>
+        <h3>No files displayed</h3>
+        <p>Open a category to browse files from your device.</p>
+      </div>`;
   }
- });
 
- return [...folders.values(),...result];
+  list.forEach(file => {
+    const card = document.createElement("div");
+    card.className = "file";
+
+    const icon = document.createElement("div");
+    icon.className = "file-icon";
+    icon.textContent = getIcon(file);
+
+    const name = document.createElement("div");
+    name.className = "file-name";
+    name.textContent = file.name;
+
+    const meta = document.createElement("div");
+    meta.className = "file-meta";
+    meta.textContent = formatSize(file.size);
+
+    card.append(icon, name, meta);
+
+    card.onclick = () => openFile(file);
+
+    $("files").appendChild(card);
+  });
+
+  updateStats();
+  $("status").textContent = list.length + " file(s) displayed";
 }
 
-function render(){
- const query=$("search").value.trim().toLowerCase();
- let entries=mobileMode?getMobileEntries():currentEntries.slice();
+function openFile(file) {
+  const url = URL.createObjectURL(file);
+  const ext = file.name.split(".").pop().toLowerCase();
 
- entries=entries.filter(item=>item.name.toLowerCase().includes(query));
+  $("previewName").textContent = file.name;
+  const content = $("previewContent");
+  content.innerHTML = "";
 
- entries.sort((a,b)=>{
-  if(a.type!==b.type)return a.type==="directory"?-1:1;
-  return ascending?a.name.localeCompare(b.name):b.name.localeCompare(a.name);
- });
-
- updateStats(mobileMode?getMobileEntries():currentEntries);
-
- $("sectionTitle").textContent=mobileMode?"محتويات الملفات":"محتويات المجلد";
- $("locationLabel").textContent=mobileMode?"وضع استعراض الملفات":"استعراض مباشر";
-
- if(mobileMode){
-  $("path").textContent="📁 "+(currentMobilePath||"المجلد الرئيسي");
- }else{
-  $("path").innerHTML="";
-  const root=document.createElement("span");
-  root.textContent="📁 "+(historyHandles.length? "المجلد السابق":"المجلد الحالي");
-  root.onclick=goHome;
-  $("path").append(root);
-  if(currentHandle){
-   const name=document.createElement("b");
-   name.textContent=" / "+currentHandle.name;
-   $("path").append(name);
+  if (file.type.startsWith("image/")) {
+    const img = document.createElement("img");
+    img.src = url;
+    content.appendChild(img);
+  } else if (file.type.startsWith("video/")) {
+    const video = document.createElement("video");
+    video.src = url;
+    video.controls = true;
+    video.style.width = "100%";
+    content.appendChild(video);
+  } else if (file.type.startsWith("audio/")) {
+    const audio = document.createElement("audio");
+    audio.src = url;
+    audio.controls = true;
+    content.appendChild(audio);
+  } else if (file.type === "application/pdf" || ext === "pdf") {
+    const iframe = document.createElement("iframe");
+    iframe.src = url;
+    iframe.style.width = "100%";
+    iframe.style.height = "65vh";
+    iframe.style.border = "0";
+    content.appendChild(iframe);
+  } else if (
+    file.type.startsWith("text/") ||
+    ["txt","json","js","css","html","md","xml","csv","log"].includes(ext)
+  ) {
+    const reader = new FileReader();
+    reader.onload = () => content.textContent = reader.result;
+    reader.readAsText(file);
+  } else {
+    content.innerHTML = "<p>Preview unavailable. Use your device to open this file.</p>";
   }
- }
 
- if(!entries.length){
-  $("files").innerHTML='<div class="empty"><div class="big">📂</div><b>هذا المجلد فارغ</b><p>لا توجد عناصر مطابقة للبحث.</p></div>';
-  return;
- }
+  $("preview").style.display = "flex";
+}
 
- $("files").style.gridTemplateColumns=listMode?"1fr":"";
- $("files").innerHTML="";
+function openNativePicker(category) {
+  const config = categories[category] || categories.all;
 
- entries.forEach(item=>{
-  const isFolder=item.type==="directory";
-  const file=item.file;
-  const icon=isFolder?"📁":getIcon(item.name);
-  const size=file?formatSize(file.size):"مجلد";
-  const card=document.createElement("div");
-  card.className="file";
-  card.innerHTML=`<div class="ico">${icon}</div><div class="name"></div><div class="meta"></div>`;
-  card.querySelector(".name").textContent=item.name;
-  card.querySelector(".meta").textContent=size;
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = config.accept;
 
-  card.onclick=()=>{
-   if(isFolder){
-    openFolder(item);
-   }else if(item.handle){
-    openNativeFile(item.handle,item.name);
-   }else{
-    previewFile(file);
-   }
+  if (category === "all" || category === "folders") {
+    input.removeAttribute("accept");
+  }
+
+  input.multiple = true;
+
+  // Android document picker: browse local files, never upload.
+  input.onchange = () => {
+    const picked = Array.from(input.files || []);
+
+    if (!picked.length) {
+      toast("No files selected");
+      return;
+    }
+
+    selectedFiles = picked;
+    activeView = category;
+
+    $("pageTitle").textContent = config.title;
+    $("breadcrumb").textContent = "📁 Device files › " + config.title;
+
+    render();
+    toast(picked.length + " file(s) displayed locally");
   };
-  $("files").append(card);
- });
+
+  input.click();
 }
 
-function updateStats(entries){
- const folders=entries.filter(x=>x.type==="directory").length;
- $("count").textContent=entries.length;
- $("folders").textContent=folders;
- $("filesCount").textContent=entries.length-folders;
+function changeCategory(category) {
+  activeView = category;
+
+  document.querySelectorAll(".nav").forEach(button =>
+    button.classList.toggle(
+      "active",
+      button.dataset.view === category
+    )
+  );
+
+  $("pageTitle").textContent =
+    categories[category].title;
+
+  $("search").value = "";
+  openNativePicker(category);
 }
 
-function getIcon(name){
- const ext=name.split(".").pop().toLowerCase();
- if(["jpg","jpeg","png","gif","webp","svg","bmp"].includes(ext))return"🖼️";
- if(["mp4","mkv","avi","mov","webm"].includes(ext))return"🎬";
- if(["mp3","wav","ogg","m4a","flac"].includes(ext))return"🎵";
- if(ext==="pdf")return"📕";
- if(["doc","docx","odt"].includes(ext))return"📝";
- if(["xls","xlsx","csv"].includes(ext))return"📊";
- if(["ppt","pptx"].includes(ext))return"📽️";
- if(["zip","rar","7z","tar","gz"].includes(ext))return"🗜️";
- if(["html","css","js","json","xml"].includes(ext))return"💻";
- if(["txt","md","log"].includes(ext))return"📃";
- return"📄";
-}
+$("openFolder").onclick = () => openNativePicker("folders");
+$("openFolderBtn").onclick = () => openNativePicker("folders");
 
-function formatSize(bytes){
- if(!bytes)return"0 B";
- const units=["B","KB","MB","GB"];
- let i=0;
- while(bytes>=1024&&i<3){bytes/=1024;i++}
- return bytes.toFixed(i?1:0)+" "+units[i];
-}
+$("goBack").onclick = () => {
+  $("preview").style.display = "none";
+  $("previewContent").innerHTML = "";
+};
 
-async function openNativeFile(handle,name){
- try{
-  const file=await handle.getFile();
-  previewFile(file);
- }catch(e){
-  alert("تعذر فتح الملف.");
- }
-}
+$("refresh").onclick = () => {
+  render();
+  toast("Display refreshed");
+};
 
-function previewFile(file){
- if(!file)return;
- closePreview();
- $("previewName").textContent=file.name;
- const area=$("previewContent");
- const ext=file.name.split(".").pop().toLowerCase();
- const url=URL.createObjectURL(file);
- currentObjectURL=url;
+$("sortBtn").onclick = () => {
+  sortAsc = !sortAsc;
+  render();
+};
 
- if(file.type.startsWith("image/")){
-  area.innerHTML=`<img src="${url}" alt="">`;
- }else if(file.type.startsWith("video/")){
-  area.innerHTML=`<video src="${url}" controls autoplay></video>`;
- }else if(file.type.startsWith("audio/")){
-  area.innerHTML=`<audio src="${url}" controls autoplay></audio>`;
- }else if(file.type==="application/pdf"||ext==="pdf"){
-  area.innerHTML=`<iframe src="${url}"></iframe>`;
- }else if(file.type.startsWith("text/")||
- ["txt","html","css","js","json","xml","md","csv","log"].includes(ext)){
-  const pre=document.createElement("pre");
-  area.append(pre);
-  file.text().then(text=>pre.textContent=text);
- }else{
-  area.innerHTML="<div class='empty'>لا تتوفر معاينة لهذا النوع من الملفات.<br>يمكنك فتحه بالتطبيق المناسب على جهازك.</div>";
-  const download=document.createElement("a");
-  download.href=url;
-  download.download=file.name;
-  download.textContent="تنزيل نسخة من الملف";
-  download.className="btn";
-  download.style.display="inline-block";
-  download.style.marginTop="12px";
-  area.append(download);
- }
- $("preview").style.display="flex";
-}
+$("search").oninput = render;
 
-function closePreview(){
- $("preview").style.display="none";
- $("previewContent").innerHTML="";
- if(currentObjectURL){
-  URL.revokeObjectURL(currentObjectURL);
-  currentObjectURL=null;
- }
-}
+$("closePreview").onclick = () => {
+  $("preview").style.display = "none";
+  $("previewContent").innerHTML = "";
+};
 
-function toggleView(){
- listMode=!listMode;
- $("viewBtn").textContent=listMode?"▦ عرض الشبكة":"☰ عرض القائمة";
- render();
-}
+document.querySelectorAll(".nav[data-view]").forEach(button => {
+  button.onclick = () => changeCategory(button.dataset.view);
+});
 
-function sortFiles(){
- ascending=!ascending;
- render();
-}
+$("breadcrumb").textContent = "📁 Select a category to browse";
 
+$("files").innerHTML = `
+  <div class="empty">
+    <div class="big">📂</div>
+    <h3>Alislamiah Files Manager</h3>
+    <p>Choose Images, Videos, Audio, Documents or All Files to browse your device.</p>
+  </div>
+`;
+
+$("status").textContent = "Ready to browse local files";
+updateStats();
 </script>
+
+
 </body>
 </html>
