@@ -1,0 +1,613 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080f20">
+<title>Alislamiah Files Manager</title>
+<link rel="icon" href="Alislamiah-filles-manager.png">
+
+<style>
+:root{
+ --bg:#080f20;--panel:#101b30;--panel2:#14243d;
+ --blue:#087cff;--cyan:#00c8ff;--text:#f4f8ff;
+ --muted:#8ba2c2;--border:rgba(255,255,255,.09);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ font-family:Segoe UI,Tahoma,Arial,sans-serif;
+ background:radial-gradient(circle at 15% 5%,#102c53 0,transparent 35%),
+ radial-gradient(circle at 90% 80%,#092747 0,transparent 35%),var(--bg);
+ color:var(--text);min-height:100vh;
+}
+button,input{font:inherit}
+button{cursor:pointer}
+.app{min-height:100vh;display:flex;flex-direction:column}
+header{
+ height:72px;display:flex;align-items:center;justify-content:space-between;
+ padding:0 24px;border-bottom:1px solid var(--border);
+ background:rgba(8,15,32,.85);backdrop-filter:blur(18px);
+ position:sticky;top:0;z-index:10
+}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{width:43px;height:43px;border-radius:13px;object-fit:cover}
+.brand h1{font-size:18px;letter-spacing:.2px}
+.brand small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.account{display:flex;align-items:center;gap:10px}
+.avatar{
+ width:38px;height:38px;border-radius:50%;background:#087cff;
+ display:grid;place-items:center;font-weight:bold;overflow:hidden
+}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.account-info{font-size:13px}
+.account-info small{display:block;color:var(--muted);margin-top:3px}
+.layout{display:grid;grid-template-columns:245px 1fr;flex:1}
+.sidebar{
+ padding:22px 15px;border-left:1px solid var(--border);
+ background:rgba(10,19,37,.65)
+}
+.side-title{font-size:11px;color:var(--muted);margin:12px 12px}
+.nav{
+ width:100%;border:0;background:transparent;color:#b8c9e2;
+ display:flex;align-items:center;gap:12px;padding:13px 14px;
+ border-radius:12px;text-align:right;margin-bottom:5px;
+ transition:.2s
+}
+.nav:hover,.nav.active{background:linear-gradient(100deg,rgba(0,119,255,.24),rgba(0,195,255,.08));color:white}
+.nav span:first-child{font-size:19px;width:22px;text-align:center}
+.sidebar-bottom{margin-top:30px;padding:14px;background:var(--panel);border:1px solid var(--border);border-radius:14px}
+.sidebar-bottom p{font-size:12px;color:var(--muted);line-height:1.8}
+main{padding:27px;min-width:0}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+.heading h2{font-size:25px;margin-bottom:7px}
+.heading p{font-size:13px;color:var(--muted)}
+.device{font-size:12px;color:#8fdcff;background:#07314a;padding:9px 13px;border-radius:20px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:24px 0}
+.btn{
+ border:1px solid var(--border);background:var(--panel2);color:white;
+ border-radius:11px;padding:12px 17px;display:inline-flex;
+ align-items:center;justify-content:center;gap:8px;font-size:13px
+}
+.btn.primary{background:linear-gradient(120deg,#087cff,#00b9ed);border:0;font-weight:bold}
+.btn:hover{filter:brightness(1.15)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-bottom:25px}
+.stat{padding:18px;background:linear-gradient(145deg,#13243d,#0d192c);border:1px solid var(--border);border-radius:16px}
+.stat .ico{font-size:22px;margin-bottom:12px}
+.stat strong{font-size:23px;display:block}
+.stat small{color:var(--muted);font-size:12px}
+.toolbar{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;margin:22px 0 15px}
+.search{flex:1;min-width:180px;max-width:400px;position:relative}
+.search input{
+ width:100%;padding:12px 40px 12px 12px;border-radius:11px;
+ background:#111e33;border:1px solid var(--border);color:white;outline:none
+}
+.search span{position:absolute;right:13px;top:11px}
+.breadcrumb{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:13px;margin:12px 0 20px}
+.breadcrumb button{background:none;border:0;color:#53bfff}
+.files{
+ display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:13px
+}
+.file{
+ background:linear-gradient(145deg,#14243c,#101a2d);
+ border:1px solid var(--border);border-radius:15px;padding:17px 13px;
+ min-width:0;cursor:pointer;transition:.2s;position:relative
+}
+.file:hover{transform:translateY(-3px);border-color:#168dff;background:#172c49}
+.file-icon{font-size:34px;margin-bottom:13px}
+.file-name{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file-meta{font-size:11px;color:var(--muted);margin-top:7px}
+.file-menu{position:absolute;left:10px;top:10px;color:var(--muted)}
+.empty{
+ padding:55px 20px;text-align:center;border:1px dashed #29415f;
+ border-radius:18px;color:var(--muted);grid-column:1/-1
+}
+.empty .big{font-size:48px;margin-bottom:15px}
+.empty h3{color:white;margin-bottom:8px}
+.empty p{font-size:13px;line-height:1.8}
+#fileInput{display:none}
+#folderInput{display:none}
+.status{font-size:12px;color:var(--muted);margin-top:14px}
+footer{text-align:center;padding:18px;color:#637b9d;font-size:11px;border-top:1px solid var(--border)}
+.toast{
+ position:fixed;bottom:25px;left:50%;transform:translateX(-50%);
+ background:#172b45;border:1px solid #28629a;padding:13px 20px;
+ border-radius:12px;z-index:50;font-size:13px;display:none;max-width:90%
+}
+.preview{
+ position:fixed;inset:0;background:#050b16ed;z-index:30;
+ display:none;align-items:center;justify-content:center;padding:15px
+}
+.preview-box{width:95%;max-width:750px;max-height:90vh;overflow:auto;background:#111d31;border:1px solid var(--border);border-radius:18px;padding:20px}
+.preview-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.preview-content{color:#d8e7fa;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}
+.preview-content img{max-width:100%;max-height:65vh;display:block;margin:auto}
+@media(max-width:700px){
+ header{padding:0 13px;height:65px}
+ .brand h1{font-size:14px}
+ .brand img{width:37px;height:37px}
+ .account-info{display:none}
+ .layout{display:block}
+ .sidebar{display:flex;position:fixed;bottom:0;top:auto;left:0;right:0;height:65px;z-index:20;padding:5px 7px;border:0;border-top:1px solid var(--border);background:#0a1427}
+ .side-title,.sidebar-bottom{display:none}
+ .nav{flex:1;flex-direction:column;justify-content:center;gap:3px;padding:5px 2px;margin:0;font-size:10px;text-align:center}
+ .nav span:first-child{font-size:19px}
+ main{padding:20px 13px 90px}
+ .heading h2{font-size:21px}
+ .stats{gap:8px}
+ .stat{padding:12px 9px}
+ .stat strong{font-size:19px}
+ .stat small{font-size:10px}
+ .files{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .file{padding:14px 10px}
+ .actions .btn{flex:1;padding:11px 8px;font-size:11px}
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header>
+ <div class="brand">
+  <img src="Alislamiah-filles-manager.png" alt="Alislamiah">
+  <div>
+   <h1>Alislamiah Files Manager</h1>
+   <small>Smart File Management</small>
+  </div>
+ </div>
+ <div class="account">
+  <div class="account-info">
+   <strong id="userName">جاري التحقق...</strong>
+   <small id="userEmail"></small>
+  </div>
+  <div class="avatar" id="avatar">A</div>
+ </div>
+</header>
+
+<div class="layout">
+ <aside class="sidebar">
+  <div class="side-title">FILE MANAGER</div>
+  <button class="nav active" data-view="all"><span>▦</span>كل الملفات</button>
+  <button class="nav" data-view="folders"><span>📁</span>المجلدات</button>
+  <button class="nav" data-view="images"><span>🖼️</span>الصور</button>
+  <button class="nav" data-view="videos"><span>🎬</span>الفيديوهات</button>
+  <button class="nav" data-view="documents"><span>📄</span>المستندات</button>
+  <button class="nav" data-view="audio"><span>🎵</span>الصوتيات</button>
+  <div class="side-title">SYSTEM</div>
+  <button class="nav" id="deviceButton"><span>💻</span>مستعرض الجهاز</button>
+  <div class="sidebar-bottom">
+   <p>Alislamiah Files Manager<br>إدارة ملفاتك بسهولة وأمان.</p>
+  </div>
+ </aside>
+
+ <main>
+  <div class="topline">
+   <div class="heading">
+    <h2 id="pageTitle">كل الملفات</h2>
+    <p id="pageSubtitle">إدارة الملفات والمجلدات من جهازك</p>
+   </div>
+   <div class="device" id="deviceLabel">جاري تحديد الجهاز...</div>
+  </div>
+
+  <div class="actions">
+   <button class="btn primary" id="openFolder">＋ فتح مجلد</button>
+   <button class="btn" id="uploadFiles">↑ إضافة ملفات</button>
+   <button class="btn" id="refresh">↻ تحديث</button>
+  </div>
+
+  <div class="stats">
+   <div class="stat">
+    <div class="ico">📁</div>
+    <strong id="folderCount">0</strong>
+    <small>المجلدات</small>
+   </div>
+   <div class="stat">
+    <div class="ico">📄</div>
+    <strong id="fileCount">0</strong>
+    <small>الملفات</small>
+   </div>
+   <div class="stat">
+    <div class="ico">💾</div>
+    <strong id="totalSize">0 B</strong>
+    <small>الحجم المحدد</small>
+   </div>
+  </div>
+
+  <div class="toolbar">
+   <div class="search">
+    <span>⌕</span>
+    <input id="search" placeholder="ابحث عن ملف أو مجلد...">
+   </div>
+   <button class="btn" id="sortBtn">↕ ترتيب الملفات</button>
+  </div>
+
+  <div class="breadcrumb" id="breadcrumb">
+   <span>📁 الجهاز</span>
+  </div>
+
+  <div class="files" id="files">
+   <div class="empty">
+    <div class="big">📂</div>
+    <h3>مرحباً بك في مدير الملفات</h3>
+    <p>اختر مجلداً من جهازك لبدء استعراض ملفاتك.</p>
+   </div>
+  </div>
+  <div class="status" id="status">بانتظار اختيار الملفات...</div>
+ </main>
+</div>
+
+<footer>© Alislamiah Files Manager — جميع الحقوق محفوظة لشبكة الإسلامية</footer>
+</div>
+
+<input type="file" id="fileInput" multiple>
+<input type="file" id="folderInput" webkitdirectory multiple>
+
+<div class="preview" id="preview">
+ <div class="preview-box">
+  <div class="preview-head">
+   <strong id="previewName">معاينة الملف</strong>
+   <button class="btn" id="closePreview">✕ إغلاق</button>
+  </div>
+  <div class="preview-content" id="previewContent"></div>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import {initializeApp,getApps}
+ from "https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
+import {getAuth,onAuthStateChanged}
+ from "https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
+import {getFirestore,doc,getDoc}
+ from "https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js";
+import {createClient}
+ from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+const firebaseConfig={
+ apiKey:"AIzaSyBrv1ky0Br5nLb68uvdXE3o6QdzTKpIU4g",
+ authDomain:"alislamiah-ai-34202.firebaseapp.com",
+ projectId:"alislamiah-ai-34202",
+ storageBucket:"alislamiah-ai-34202.firebasestorage.app",
+ messagingSenderId:"683051452829",
+ appId:"1:683051452829:web:e96e40422c7f31e563c774",
+ measurementId:"G-LFQLND010S"
+};
+
+const app=getApps().length?getApps()[0]:initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+
+const SUPABASE_URL="https://iinymsdcxkviigpvcurj.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_sN6tKiMytU1GVsPLcw2h-Q_KIY8LVzA";
+const supabase=createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+
+const $=id=>document.getElementById(id);
+let currentUser=null;
+let files=[];
+let folders=[];
+let directoryHandle=null;
+let currentPath=[];
+let activeView="all";
+let sortAsc=true;
+
+const isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+$("deviceLabel").textContent=isMobile?"📱 الهاتف":"💻 الحاسوب";
+
+function toast(message){
+ $("toast").textContent=message;
+ $("toast").style.display="block";
+ setTimeout(()=>$("toast").style.display="none",2800);
+}
+
+function formatSize(size){
+ if(!size)return "0 B";
+ const units=["B","KB","MB","GB","TB"];
+ const i=Math.floor(Math.log(size)/Math.log(1024));
+ return (size/Math.pow(1024,i)).toFixed(1)+" "+units[i];
+}
+
+function icon(file){
+ if(file.kind==="directory")return "📁";
+ const ext=file.name.split(".").pop().toLowerCase();
+ if(["jpg","jpeg","png","gif","webp","svg","heic"].includes(ext))return "🖼️";
+ if(["mp4","mkv","mov","avi","webm"].includes(ext))return "🎬";
+ if(["mp3","wav","ogg","m4a"].includes(ext))return "🎵";
+ if(["pdf"].includes(ext))return "📕";
+ if(["doc","docx","txt","rtf"].includes(ext))return "📄";
+ if(["xls","xlsx","csv"].includes(ext))return "📊";
+ if(["zip","rar","7z"].includes(ext))return "📦";
+ return "📃";
+}
+
+function category(file){
+ if(file.kind==="directory")return "folders";
+ const ext=file.name.split(".").pop().toLowerCase();
+ if(["jpg","jpeg","png","gif","webp","svg","heic"].includes(ext))return "images";
+ if(["mp4","mkv","mov","avi","webm"].includes(ext))return "videos";
+ if(["mp3","wav","ogg","m4a"].includes(ext))return "audio";
+ if(["pdf","doc","docx","txt","rtf","xls","xlsx","csv","ppt","pptx"].includes(ext))return "documents";
+ return "all";
+}
+
+function updateStats(){
+ $("folderCount").textContent=folders.length;
+ $("fileCount").textContent=files.length;
+ const total=files.reduce((n,f)=>n+(f.size||0),0);
+ $("totalSize").textContent=formatSize(total);
+}
+
+function render(){
+ const q=$("search").value.toLowerCase();
+ let list=[...folders,...files];
+
+ if(activeView!=="all")list=list.filter(f=>category(f)===activeView);
+ if(q)list=list.filter(f=>f.name.toLowerCase().includes(q));
+
+ list.sort((a,b)=>{
+  if(a.kind!==b.kind)return a.kind==="directory"?-1:1;
+  return sortAsc?a.name.localeCompare(b.name):b.name.localeCompare(a.name);
+ });
+
+ $("files").innerHTML="";
+ if(!list.length){
+  $("files").innerHTML=`<div class="empty"><div class="big">📂</div><h3>لا توجد ملفات</h3><p>لم يتم العثور على عناصر في هذا القسم.</p></div>`;
+ }else{
+  list.forEach(f=>{
+   const el=document.createElement("div");
+   el.className="file";
+   const ico=document.createElement("div");
+   ico.className="file-icon";
+   ico.textContent=icon(f);
+   const name=document.createElement("div");
+   name.className="file-name";
+   name.textContent=f.name;
+   const meta=document.createElement("div");
+   meta.className="file-meta";
+   meta.textContent=f.kind==="directory"?"مجلد":formatSize(f.size);
+   el.append(ico,name,meta);
+   el.onclick=()=>f.kind==="directory"?openDirectory(f):previewFile(f);
+   $("files").appendChild(el);
+  });
+ }
+ updateStats();
+ $("status").textContent=`${list.length} عنصر معروض`;
+}
+
+async function openDirectory(dir){
+ if(!dir.handle)return;
+ directoryHandle=dir.handle;
+ await scanDirectory(dir.handle);
+ currentPath.push(dir.name);
+ updateBreadcrumb();
+}
+
+async function scanDirectory(handle){
+ files=[];
+ folders=[];
+ try{
+  for await(const [name,entry] of handle.entries()){
+   if(entry.kind==="directory"){
+    folders.push({name,kind:"directory",handle:entry});
+   }else{
+    const file=await entry.getFile();
+    files.push({name,kind:"file",size:file.size,file,handle:entry});
+   }
+  }
+  render();
+ }catch(e){toast("تعذر قراءة المجلد");}
+}
+
+function updateBreadcrumb(){
+ $("breadcrumb").innerHTML="";
+ const root=document.createElement("button");
+ root.textContent="📁 الجهاز";
+ root.onclick=async()=>{
+  if(directoryHandle)await scanDirectory(directoryHandle);
+  currentPath=[];
+  updateBreadcrumb();
+ };
+ $("breadcrumb").append(root);
+ currentPath.forEach((p,i)=>{
+  const sep=document.createElement("span");
+  sep.textContent="›";
+  $("breadcrumb").append(sep);
+  const b=document.createElement("button");
+  b.textContent=p;
+  b.onclick=()=>toast("ارجع إلى المجلد الرئيسي ثم افتح المجلد المطلوب");
+  $("breadcrumb").append(b);
+ });
+}
+
+async function pickDesktopFolder(){
+ if(!window.showDirectoryPicker){
+  $("folderInput").click();
+  return;
+ }
+ try{
+  const handle=await window.showDirectoryPicker({mode:"read"});
+  directoryHandle=handle;
+  currentPath=[handle.name];
+  await scanDirectory(handle);
+  updateBreadcrumb();
+  toast("تم فتح المجلد بنجاح");
+ }catch(e){
+  if(e.name!=="AbortError")toast("تعذر فتح المجلد");
+ }
+}
+
+function pickMobileFiles(){
+ $("folderInput").click();
+}
+
+async function previewFile(item){
+ const file=item.file;
+ if(!file)return;
+ $("previewName").textContent=item.name;
+ const content=$("previewContent");
+ content.innerHTML="";
+ const ext=item.name.split(".").pop().toLowerCase();
+ const url=URL.createObjectURL(file);
+
+ if(file.type.startsWith("image/")){
+  const img=document.createElement("img");
+  img.src=url;
+  content.append(img);
+ }else if(file.type.startsWith("video/")){
+  const video=document.createElement("video");
+  video.src=url;video.controls=true;video.style.width="100%";
+  content.append(video);
+ }else if(file.type.startsWith("audio/")){
+  const audio=document.createElement("audio");
+  audio.src=url;audio.controls=true;
+  content.append(audio);
+ }else if(file.type==="application/pdf"||ext==="pdf"){
+  const iframe=document.createElement("iframe");
+  iframe.src=url;iframe.style.width="100%";iframe.style.height="65vh";
+  content.append(iframe);
+ }else if(file.type.startsWith("text/")||["txt","json","js","css","html","md","xml","csv"].includes(ext)){
+  content.textContent=(await file.text()).slice(0,100000);
+ }else{
+  const msg=document.createElement("p");
+  msg.textContent="لا تتوفر معاينة لهذا النوع من الملفات. يمكنك تنزيله.";
+  content.append(msg);
+ }
+ $("preview").style.display="flex";
+}
+
+$("closePreview").onclick=()=>{
+ $("preview").style.display="none";
+ $("previewContent").innerHTML="";
+};
+
+$("openFolder").onclick=()=>{
+ if(isMobile)pickMobileFiles();
+ else pickDesktopFolder();
+};
+
+$("deviceButton").onclick=()=>{
+ if(isMobile)pickMobileFiles();
+ else pickDesktopFolder();
+};
+
+$("uploadFiles").onclick=()=>$("fileInput").click();
+
+$("fileInput").onchange=e=>{
+ const selected=[...e.target.files];
+ files=selected.map(file=>({
+  name:file.name,kind:"file",size:file.size,file
+ }));
+ folders=[];
+ currentPath=[];
+ updateBreadcrumb();
+ render();
+ toast(`تم تحميل ${files.length} ملف`);
+ e.target.value="";
+};
+
+$("folderInput").onchange=e=>{
+ const selected=[...e.target.files];
+ files=selected.map(file=>({
+  name:file.webkitRelativePath||file.name,
+  kind:"file",size:file.size,file
+ }));
+ folders=[];
+ currentPath=[];
+ updateBreadcrumb();
+ render();
+ toast(`تم استعراض ${files.length} ملف`);
+ e.target.value="";
+};
+
+$("search").oninput=render;
+$("refresh").onclick=async()=>{
+ if(directoryHandle)await scanDirectory(directoryHandle);
+ else render();
+};
+$("sortBtn").onclick=()=>{
+ sortAsc=!sortAsc;
+ render();
+};
+document.querySelectorAll(".nav[data-view]").forEach(btn=>{
+ btn.onclick=()=>{
+  document.querySelectorAll(".nav").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  activeView=btn.dataset.view;
+  const names={
+   all:"كل الملفات",folders:"المجلدات",images:"الصور",
+   videos:"الفيديوهات",documents:"المستندات",audio:"الصوتيات"
+  };
+  $("pageTitle").textContent=names[activeView];
+  render();
+ };
+});
+
+function showUser(user){
+ currentUser=user;
+ $("userName").textContent=user.name||"مستخدم Alislamiah";
+ $("userEmail").textContent=user.email||"";
+ $("avatar").textContent=(user.name||"A").charAt(0).toUpperCase();
+ if(user.photoURL){
+  $("avatar").innerHTML="";
+  const img=document.createElement("img");
+  img.src=user.photoURL;
+  $("avatar").append(img);
+ }
+}
+
+async function verifyFirestoreSession(uid){
+ const snap=await getDoc(doc(db,"users",uid));
+ const session=await getDoc(doc(db,"users",uid,"meta","session"));
+ if(!snap.exists()||!session.exists())return false;
+ const data=snap.data();
+ const s=session.data();
+ showUser({
+  name:s.name||data.name,
+  email:s.email||data.email,
+  photoURL:s.photoURL||data.photoURL
+ });
+ return true;
+}
+
+function deny(){
+ document.body.innerHTML=`
+ <div style="min-height:100vh;display:grid;place-items:center;text-align:center;padding:25px;background:#080f20;color:white;font-family:Arial">
+ <div><img src="Alislamiah-filles-manager.png" style="width:80px;border-radius:20px">
+ <h2 style="margin:20px 0">تسجيل الدخول مطلوب</h2>
+ <p style="color:#9fb8e0;line-height:2">يرجى تسجيل الدخول إلى Alislamiah AI أولاً، ثم العودة إلى مدير الملفات.</p>
+ <a href="https://alislamiah.github.io/Alislamiah-AI/" style="display:inline-block;margin-top:20px;padding:13px 25px;background:#087cff;color:white;border-radius:12px;text-decoration:none;text-decoration:none">العودة إلى Alislamiah AI</a>
+ </div></div>`;
+}
+
+async function checkMidad(){
+ const {data,error}=await supabase.auth.getSession();
+ if(error||!data.session)return false;
+
+ const user=data.session.user;
+ const snap=await getDoc(doc(db,"midad_sessions",user.id));
+ if(!snap.exists())return false;
+
+ const s=snap.data();
+ if(!s.uid)return false;
+
+ return await verifyFirestoreSession(s.uid);
+}
+
+onAuthStateChanged(auth,async user=>{
+ try{
+  if(user){
+   const ok=await verifyFirestoreSession(user.uid);
+   if(!ok)deny();
+  }else{
+   const ok=await checkMidad();
+   if(!ok)deny();
+  }
+ }catch(e){
+  console.error(e);
+  toast("تعذر التحقق من الحساب");
+  deny();
+ }
+});
+</script>
+</body>
+</html>
